@@ -1,0 +1,32 @@
+Informacje o szklarniach przechowuj na liście jednokierunkowej.
+
+Każda szklarnia zawiera **co najmniej**:
+
+Numer szklarni – unikalną dodatnią liczbę całkowitą, której nie można zmienić po dodaniu szklarni.
+Nazwę szklarni – tekst do 60 znaków.
+Rodzaj uprawianych roślin – tekst do 100 znaków.
+Temperaturę docelową – liczbę rzeczywistą z zakresu od 0 do 50°C.
+Historię pomiarów temperatury – własną dynamiczną tablicę liczb rzeczywistych z zakresu od −30 do 70°C. Początkowo tablica jest pusta, a jej pojemność zwiększa się w razie potrzeby.
+Zaimplementuj następujące operacje:
+
+- Dodawanie szklarni i wyświetlanie całego rejestru.
+- Wyszukiwanie szklarni po numerze i wyświetlanie jej danych wraz z historią pomiarów.
+- Modyfikację danych szklarni z wyjątkiem jej numeru oraz dopisywanie kolejnych pomiarów.
+- Usuwanie szklarni o podanym numerze.
+- Obliczanie minimalnej, maksymalnej oraz średniej temperatury zarejestrowanej w wybranej szklarni. Uwzględnij przypadek braku pomiarów.
+- Filtrowanie szklarni, w których średnia zmierzona temperatura różni się od temperatury docelowej o więcej niż wartość podana przez użytkownika. Funkcja tworzy i zwraca nową strukturę danych, nie modyfikując oryginalnego rejestru. Szklarnie bez pomiarów nie są uwzględniane.
+- Zapis całego rejestru do pliku i odczyt z pliku wraz z historią pomiarów.
+
+
+Działanie programu
+Opisz obiekt za pomocą struktury z polami określonymi w temacie. Przechowuj obiekty na liście jednokierunkowej.
+Przygotuj menu tekstowe umożliwiające dodanie, edycję i usunięcie pojedynczego obiektu oraz usunięcie wszystkich obiektów spełniających wskazany warunek.
+Umożliw wyszukiwanie i filtrowanie według pól tekstowych i liczbowych. Wyszukiwanie pozwala znaleźć konkretny obiekt, a filtrowanie wybiera wszystkie obiekty spełniające zadane kryterium.
+Umożliw zapis i odczyt danych z pliku. Po ponownym wczytaniu program powinien odtworzyć wszystkie zapisane dane obiektów, także te przechowywane w pamięci dynamicznej.
+Wykorzystaj argumenty main, np. do wskazania pliku z danymi. Stosuj podział na pliki nagłówkowe i źródłowe.
+Zakres funkcjonalny obejmuje powyższe operacje. Konkretne pola obiektów i warunki operacji określa temat projektu.
+
+Testy i oddanie projektu
+Dołącz krótką tabelę z wykonanymi testami. Samodzielnie dobierz przypadki typowe, brzegowe i przypadki z błędnymi danymi. Dla każdego testu podaj dane wejściowe lub warunki początkowe, oczekiwany rezultat, rzeczywisty wynik oraz informację, czy test się powiódł. Pokaż w tabeli również test operacji, która zmienia rozmiar zasobu dynamicznego.
+
+Prowadź projekt w Git od początku pracy. Historia zmian powinna pokazywać kolejne etapy tworzenia programu, a opisy commitów powinny wskazywać, co się zmieniło. Do oceny przekaż kod, pliki z danymi, historię zmian w Git (wraz z linkiem do repozytorium) i tabelę testów.
