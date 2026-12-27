@@ -20,8 +20,11 @@ typedef struct Node {
     struct Node *next;
 }Node;
 
-void dodaj_szklarnie(Node* head, Node* tail);
-void wyswietl_szklarnie(Node* head);
+void dodaj_szklarnie(Node* head, Node** tail);
+void wyswietl_wszystkie_szklarnie(Node* head);
+void wyswietl_szklarnie_num(Node* head);
+
+void usun_szklarnie(Node* head);
 
 int main(int argc, char *argv[]){
     zalogowany = 1;
@@ -86,32 +89,37 @@ int main(int argc, char *argv[]){
     do{
         printf("1 Dodaj nową szklarnię\n");
         printf("2 Wyświetl dane wszystkich szklarni\n");
-        printf("3 Analiza telemetrii \n");
-        printf("4 Filtrowanie odczytów \n");
-        printf("5 Usuwanie błędnych odczytów \n");
-        printf("6 Rozszerzanie telemetrii \n");
-        printf("7 Zakończ program \n");
+        printf("3 Wyszukiwanie szklarni po numerze\n");
+        printf("4 Modyfikację danych szklarni z wyjątkiem jej numeru oraz dopisywanie kolejnych pomiarów\n");
+        printf("5 Usuwanie szklarni o podanym numerze\n");
+        printf("6 Obliczanie minimalnej, maksymalnej oraz średniej temperatury zarejestrowanej w wybranej szklarni. Uwzględnij przypadek braku pomiarów\n");
+        printf("7 Filtrowanie szklarni, w których średnia zmierzona temperatura różni się od temperatury docelowej o więcej niż wartość podana przez użytkownika. Funkcja tworzy i zwraca nową strukturę danych, nie modyfikując oryginalnego rejestru. Szklarnie bez pomiarów nie są uwzględniane\n");
+        printf("8 Zakończ działanie programu oraz zapisz wszystkie zmiany do pliku\n");
         scanf("%d", &tryb);
         switch (tryb){
         case 1:
-            dodaj_szklarnie(head, tail);
+            dodaj_szklarnie(head, &tail);
+            printf("%d", tail->dane.numer);
             break;
         case 2:
-            wyswietl_szklarnie(head);
+            wyswietl_wszystkie_szklarnie(head);
             break;
         case 3:
-            
+            wyswietl_szklarnie_num(head);
             break;
         case 4:
             
             break;
         case 5:
-            
+            usun_szklarnie(head);
             break;
         case 6:
             
             break;
         case 7:
+            
+            break;
+        case 8:
             zalogowany = 0;//tutaj kiedyś trzeba zrobić że przy wylogowaniu skanuje wszystkie nody i nadpisuje plik, żeby te dane i zmiany nie ginęły tylko działały jak program
             break;
         default:
@@ -138,40 +146,50 @@ int main(int argc, char *argv[]){
     return 0;
 }
 
-void dodaj_szklarnie(Node* head, Node* tail){
-    Node *p = head->next;
+void dodaj_szklarnie(Node* head, Node** tail){
+    Node *p = head;
     int tnumer;
     char tnazwa[61];
     char trosliny[101];
     double ttemperatura;
     int tliczba_pomiarow;
-    
+    int unikalny = 0;
 
-    printf("Podaj unikalny numer szklarni:");
-    wynik = scanf("%d", &tnumer);
-    while(wynik != 1 || tnumer<1){//zrób jeszcze sprawdzenie czy to int, bo po przecinku nie może być
-        printf("Nieprawidłowe dane!\n");//pomija ostaniego i nie sprawdza numeru
-        while((wynik = getchar()) != '\n' && wynik != EOF) {
-        }
-        printf("Podaj unikalny numer szklarni:\n");
+    do{
+        printf("Podaj unikalny numer szklarni:");
         wynik = scanf("%d", &tnumer);
-    }
-    while(p->next != NULL){
-        if(p->dane.numer == tnumer){
-            printf("To nie jest unikalny numer szklarni!\n");
-            break;//tu zerknij jeszcze 
+        while(wynik != 1 || tnumer<1){
+            printf("Nieprawidłowe dane!\n");
+            while((wynik = getchar()) != '\n' && wynik != EOF) {
+            }
+            printf("Podaj unikalny numer szklarni:\n");
+            wynik = scanf("%d", &tnumer);
         }
-        p = p->next;
-    }
-
+        unikalny = 1;
+        p = head;
+        while(p != NULL){
+            if(p->dane.numer == tnumer){
+                printf("To nie jest unikalny numer szklarni!\n");
+                unikalny = 0;
+                while((wynik = getchar()) != '\n' && wynik != EOF) {
+                }
+                break;
+            }
+            p = p->next;
+        }
+    } while (unikalny == 0);
+    
     Node* nowyNode = malloc(sizeof(Node));
     if (nowyNode == NULL) {
         return;
     }
     nowyNode->dane.numer = tnumer;
+    while((wynik = getchar()) != '\n' && wynik != EOF) {//czyszczenie potencjalnego przecinka
+    }
+
 
     printf("Podaj nazwę szklarni:");
-    wynik = scanf("%s", tnazwa);//tutaj jakiś antyspacjo system będzie potrzebny
+    wynik = scanf("%s", tnazwa);
     while(wynik != 1){
         printf("Nieprawidłowe dane!\n");
         while((wynik = getchar()) != '\n' && wynik != EOF) {
@@ -180,9 +198,12 @@ void dodaj_szklarnie(Node* head, Node* tail){
         wynik = scanf("%s", tnazwa);
     }
     strcpy(nowyNode->dane.nazwa, tnazwa);
+    while((wynik = getchar()) != '\n' && wynik != EOF) {//czyszczenie nadmiaru tekstu po spacji
+    }
+
     
     printf("Podaj nazwę uprawianych roślin:");
-    wynik = scanf("%s", trosliny);//tutaj jakiś antyspacjo system będzie potrzebny
+    wynik = scanf("%s", trosliny);
     while(wynik != 1){
         printf("Nieprawidłowe dane!\n");
         while((wynik = getchar()) != '\n' && wynik != EOF) {
@@ -191,6 +212,9 @@ void dodaj_szklarnie(Node* head, Node* tail){
         wynik = scanf("%s", trosliny);
     }
     strcpy(nowyNode->dane.rosliny, trosliny);
+    while((wynik = getchar()) != '\n' && wynik != EOF) {//czyszczenie nadmiaru tekstu po spacji
+    }
+
 
     printf("Podaj temperaturę docelową szklarni (od 0 do 50):");
     wynik = scanf("%lf", &ttemperatura);
@@ -203,6 +227,7 @@ void dodaj_szklarnie(Node* head, Node* tail){
     }
     nowyNode->dane.temperatura = ttemperatura;
     
+
     printf("Podaj ilość pomiarów szklarni:");
     wynik = scanf("%d", &tliczba_pomiarow);
     while(wynik != 1 || tliczba_pomiarow<0){
@@ -213,7 +238,10 @@ void dodaj_szklarnie(Node* head, Node* tail){
         wynik = scanf("%d", tliczba_pomiarow);
     }
     nowyNode->dane.liczba_pomiarow = tliczba_pomiarow;
+    while((wynik = getchar()) != '\n' && wynik != EOF) {//czyszczenie potencjalnego przecinka
+    }
     
+
     nowyNode->dane.historia = malloc(nowyNode->dane.liczba_pomiarow * sizeof(double));
     for (int i = 0; i < tliczba_pomiarow; i++) {
         printf("Podaj pomiar:");
@@ -228,11 +256,12 @@ void dodaj_szklarnie(Node* head, Node* tail){
     }
     
     
-    tail->next = nowyNode;
+    (*tail)->next = nowyNode;
     nowyNode->next = NULL;
+    *tail = nowyNode;
 }
 
-void wyswietl_szklarnie(Node* head){
+void wyswietl_wszystkie_szklarnie(Node* head){
     
     Node *p = head->next;
     printf("%d\n", head->dane.numer);
@@ -244,7 +273,6 @@ void wyswietl_szklarnie(Node* head){
         printf("%lf\n", head->dane.historia[i]);
     }
     
-    p = head->next;
     while(p != NULL){//wyświetla wszystkie dane po kolei Node za Nodem
         printf("%d\n", p->dane.numer);
         printf("%s\n", p->dane.nazwa);
@@ -256,6 +284,68 @@ void wyswietl_szklarnie(Node* head){
         }
         p = p->next;
     }
+    free(p);
+}
+
+void wyswietl_szklarnie_num(Node* head){
+    int num;
+    printf("Podaj numer szukanej szklarni:\n");
+    wynik = scanf("%d", &num);
+    while(wynik != 1 || num<1){
+        printf("Nieprawidłowe dane!\n");
+        while((wynik = getchar()) != '\n' && wynik != EOF) {            
+        }
+        printf("Podaj numer szukanej szklarni:\n");
+        wynik = scanf("%d", &num);
+    }
+    Node *p = head;
+    while(p != NULL){
+        if(p->dane.numer == num){
+            printf("%d\n", p->dane.numer);
+            printf("%s\n", p->dane.nazwa);
+            printf("%s\n", p->dane.rosliny);
+            printf("%lf\n", p->dane.temperatura);
+            printf("%d\n", p->dane.liczba_pomiarow);
+            for (int i = 0; i < p->dane.liczba_pomiarow; i++) {
+                printf("%lf\n", p->dane.historia[i]);
+            }
+            return;
+        }
+        p = p->next;
+    }
+    printf("Nie ma szklarni z takim numerem!\n");
+    free(p);
+}
+
+void usun_szklarnie(Node* head){
+    int num;
+    printf("Podaj numer szukanej szklarni:\n");
+    wynik = scanf("%d", &num);
+    while(wynik != 1 || num<1){
+        printf("Nieprawidłowe dane!\n");
+        while((wynik = getchar()) != '\n' && wynik != EOF) {            
+        }
+        printf("Podaj numer szukanej szklarni:\n");
+        wynik = scanf("%d", &num);
+    }
+    Node *p = head;
+    while(p != NULL){
+        if(p->dane.numer == num){//trzeba sprawdzić czy coś jest potem i zrobić odpowiednie połączenie nodów i potem skasować, pamiętaj jak pierwszy to jeszcze head się zmienia a jak ostatni to tail
+            /*
+            printf("%d\n", p->dane.numer);
+            printf("%s\n", p->dane.nazwa);
+            printf("%s\n", p->dane.rosliny);
+            printf("%lf\n", p->dane.temperatura);
+            printf("%d\n", p->dane.liczba_pomiarow);
+            for (int i = 0; i < p->dane.liczba_pomiarow; i++) {
+                printf("%lf\n", p->dane.historia[i]);
+            }
+            return;
+            */
+        }
+        p = p->next;
+    }
+    printf("Nie ma szklarni z takim numerem!\n");
     free(p);
 }
 

@@ -11,3 +11,17 @@ Palmy
 30.0
 2
 28.5 29.0
+
+3
+NiefajnaSzklarnia
+Ziemniaki
+25.5
+3
+21.5 23.0 22.5
+
+4
+Nietropikalna
+Palmy
+30.0
+2
+28.5 29.0
