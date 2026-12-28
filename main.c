@@ -24,7 +24,7 @@ void dodaj_szklarnie(Node* head, Node** tail);
 void wyswietl_wszystkie_szklarnie(Node* head);
 void wyswietl_szklarnie_num(Node* head);
 
-void usun_szklarnie(Node* head);
+void usun_szklarnie(Node** head, Node** tail);
 
 int main(int argc, char *argv[]){
     zalogowany = 1;
@@ -66,7 +66,7 @@ int main(int argc, char *argv[]){
         return 0;
     }
     head->next = p;
-    while(fscanf(f, "%d", &p->dane.numer) == 1){//wczytuje wszystkie dane i umieszca w nodach
+    while(fscanf(f, "%d", &p->dane.numer) == 1){//zrób obsługę jednego noda, pustej listy oraz zepsutej listy!!!!!
         fscanf(f, "%s", p->dane.nazwa);
         fscanf(f, "%s", p->dane.rosliny);
         fscanf(f, "%lf", &p->dane.temperatura);
@@ -83,7 +83,7 @@ int main(int argc, char *argv[]){
         p = p->next;
     }
     tail->next = NULL;//kasuje zapas nadmiaru z wczytywania
-    free(p);
+    free(p);//kiedyś sprawdź czy to tu ma stać, czy wystarczy czyszczenie na samym końcu
 
 
     do{
@@ -111,7 +111,7 @@ int main(int argc, char *argv[]){
             
             break;
         case 5:
-            usun_szklarnie(head);
+            usun_szklarnie(&head, &tail);
             break;
         case 6:
             
@@ -142,6 +142,7 @@ int main(int argc, char *argv[]){
     p->next = nowyNode;//wypełnia pustego NULLA nowym Nodem  
     */
     free(head);
+    //tutaj trzeba zrobić zwalnianie wszystkiego, czyli zwalnianie p w pętli oraz ich historii
     fclose(f);
     return 0;
 }
@@ -256,9 +257,9 @@ void dodaj_szklarnie(Node* head, Node** tail){
     }
     
     
-    (*tail)->next = nowyNode;
-    nowyNode->next = NULL;
-    *tail = nowyNode;
+    (*tail)->next = nowyNode;//nowyNode wchodzi na tail, pamiętaj żeby jeszcze sprawdzić co będzie dla pustej lub gdy head i tail to to samo, wtedy też będzie trzeba przypisać head, bo tail już przypisujesz
+    nowyNode->next = NULL;//...
+    *tail = nowyNode;//o tutaj <--
 }
 
 void wyswietl_wszystkie_szklarnie(Node* head){
@@ -284,7 +285,6 @@ void wyswietl_wszystkie_szklarnie(Node* head){
         }
         p = p->next;
     }
-    free(p);
 }
 
 void wyswietl_szklarnie_num(Node* head){
@@ -314,10 +314,9 @@ void wyswietl_szklarnie_num(Node* head){
         p = p->next;
     }
     printf("Nie ma szklarni z takim numerem!\n");
-    free(p);
 }
 
-void usun_szklarnie(Node* head){
+void usun_szklarnie(Node** head, Node** tail){
     int num;
     printf("Podaj numer szukanej szklarni:\n");
     wynik = scanf("%d", &num);
@@ -328,24 +327,38 @@ void usun_szklarnie(Node* head){
         printf("Podaj numer szukanej szklarni:\n");
         wynik = scanf("%d", &num);
     }
-    Node *p = head;
-    while(p != NULL){
-        if(p->dane.numer == num){//trzeba sprawdzić czy coś jest potem i zrobić odpowiednie połączenie nodów i potem skasować, pamiętaj jak pierwszy to jeszcze head się zmienia a jak ostatni to tail
-            /*
-            printf("%d\n", p->dane.numer);
-            printf("%s\n", p->dane.nazwa);
-            printf("%s\n", p->dane.rosliny);
-            printf("%lf\n", p->dane.temperatura);
-            printf("%d\n", p->dane.liczba_pomiarow);
-            for (int i = 0; i < p->dane.liczba_pomiarow; i++) {
-                printf("%lf\n", p->dane.historia[i]);
-            }
+    
+    if (*head == NULL) {
+        printf("Lista jest pusta!\n");//posprawdzaj na innych funkcjach gdzie jeszcze trzeba sprawdzić pustość listy
+        return;
+    }
+    Node *p = *head;
+    while(p->next != NULL){
+        if((*head)->dane.numer == num){
+            p = *head;
+            *head = (*head)->next;
+            free(p->dane.historia);
             return;
-            */
+        }
+        if((*tail)->dane.numer == num){
+            while(p->next->next != NULL){
+                p = p->next;
+            }
+            *tail = p;
+            free(p->next->dane.historia);
+            free(p->next);
+            (*tail)->next = NULL;
+            return;
+        }
+        if(p->next->dane.numer == num){
+            Node *usun = p->next;
+            p->next = p->next->next;
+            free(usun->dane.historia);
+            free(usun);
+            return;
         }
         p = p->next;
     }
     printf("Nie ma szklarni z takim numerem!\n");
-    free(p);
 }
 
