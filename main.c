@@ -23,7 +23,7 @@ typedef struct Node {
 void dodaj_szklarnie(Node* head, Node** tail);
 void wyswietl_wszystkie_szklarnie(Node* head);
 void wyswietl_szklarnie_num(Node* head);
-
+void modyfikuj_szklarnie(Node* head);
 void usun_szklarnie(Node** head, Node** tail);
 
 int main(int argc, char *argv[]){
@@ -99,7 +99,6 @@ int main(int argc, char *argv[]){
         switch (tryb){
         case 1:
             dodaj_szklarnie(head, &tail);
-            printf("%d", tail->dane.numer);
             break;
         case 2:
             wyswietl_wszystkie_szklarnie(head);
@@ -108,7 +107,7 @@ int main(int argc, char *argv[]){
             wyswietl_szklarnie_num(head);
             break;
         case 4:
-            
+            modyfikuj_szklarnie(head);
             break;
         case 5:
             usun_szklarnie(&head, &tail);
@@ -243,7 +242,7 @@ void dodaj_szklarnie(Node* head, Node** tail){
     }
     
 
-    nowyNode->dane.historia = malloc(nowyNode->dane.liczba_pomiarow * sizeof(double));
+    nowyNode->dane.historia = malloc(nowyNode->dane.liczba_pomiarow * sizeof(double));//sprawdź przypadki niealokacji danych, czy potem odtegowywać resztę musisz czy co
     for (int i = 0; i < tliczba_pomiarow; i++) {
         printf("Podaj pomiar:");
         wynik = scanf("%lf", &nowyNode->dane.historia[i]);
@@ -310,6 +309,137 @@ void wyswietl_szklarnie_num(Node* head){
                 printf("%lf\n", p->dane.historia[i]);
             }
             return;
+        }
+        p = p->next;
+    }
+    printf("Nie ma szklarni z takim numerem!\n");
+}
+
+void modyfikuj_szklarnie(Node* head){
+    Node *p = head;
+    int num;
+    int pnum;
+    int pnumValue;
+    int tymlog = 1;
+    char tnazwa[61];
+    char trosliny[101];
+    double ttemperatura;
+    double tpomiar;
+
+    printf("Podaj numer szukanej szklarni:\n");
+    wynik = scanf("%d", &num);
+    while(wynik != 1 || num<1){
+        printf("Nieprawidłowe dane!\n");
+        while((wynik = getchar()) != '\n' && wynik != EOF) {            
+        }
+        printf("Podaj numer szukanej szklarni:\n");
+        wynik = scanf("%d", &num);
+    }
+    
+    while(p != NULL){
+        if(p->dane.numer == num){
+            do{
+                printf("1 Zmień nazwę szklarni\n");
+                printf("2 Zmień nazwę uprawianych roślin\n");
+                printf("3 Zmień temperaturę docelową szklarni\n");
+                printf("4 Dodaj pomiar do historii\n");
+                printf("5 Edytuj pomiar z historii\n");
+                printf("6 Usuń ostatni pomiar z historii\n");
+                printf("7 Zakończ działanie programu oraz zapisz\n");
+                scanf("%d", &tryb);
+                switch (tryb){
+                case 1:
+                    printf("Podaj nową nazwę szklarni:");
+                    wynik = scanf("%s", tnazwa);
+                    while(wynik != 1){
+                        printf("Nieprawidłowe dane!\n");
+                        while((wynik = getchar()) != '\n' && wynik != EOF) {
+                        }
+                        printf("Podaj nową nazwę szklarni:\n");
+                        wynik = scanf("%s", tnazwa);
+                    }
+                    strcpy(p->dane.nazwa, tnazwa);
+                    break;
+                case 2:
+                    printf("Podaj nową nazwę uprawianych roślin:");
+                    wynik = scanf("%s", trosliny);
+                    while(wynik != 1){
+                        printf("Nieprawidłowe dane!\n");
+                        while((wynik = getchar()) != '\n' && wynik != EOF) {
+                        }
+                        printf("Podaj nową nazwę uprawianych roślin:\n");
+                        wynik = scanf("%s", trosliny);
+                    }
+                    strcpy(p->dane.rosliny, trosliny);
+                    break;
+                case 3:
+                    printf("Podaj nową temperaturę docelową szklarni (od 0 do 50):");
+                    wynik = scanf("%lf", &ttemperatura);
+                    while(wynik != 1 || ttemperatura<0 || ttemperatura>50){
+                        printf("Nieprawidłowe dane!\n");
+                        while((wynik = getchar()) != '\n' && wynik != EOF) {
+                        }
+                        printf("Podaj temperaturę docelową szklarni:\n");
+                        wynik = scanf("%lf", ttemperatura);
+                    }
+                    p->dane.temperatura = ttemperatura;
+                    break;
+                case 4:
+                    p->dane.liczba_pomiarow = p->dane.liczba_pomiarow + 1;
+                    p->dane.historia = realloc(p->dane.historia, p->dane.liczba_pomiarow * sizeof(double));//sprawdzenie realoc
+
+                    printf("Podaj nowy pomiar:");
+                    wynik = scanf("%lf", &tpomiar);
+                    while (wynik != 1 || tpomiar < -30 || tpomiar > 70) {
+                        printf("Nieprawidłowe dane!\n");
+                        while ((wynik = getchar()) != '\n' && wynik != EOF) {
+                        }
+                        printf("Podaj nowy pomiar ponownie:");
+                        wynik = scanf("%lf", &tpomiar);
+                    }
+                    p->dane.historia[p->dane.liczba_pomiarow - 1] = tpomiar;
+                    break;
+                case 5:
+                    printf("Podaj numer pomiaru do edycji:\n");
+                    wynik = scanf("%d", &pnum);
+                    while(wynik != 1 || pnum<1 || pnum>p->dane.liczba_pomiarow){
+                        printf("Nieprawidłowe dane!\n");
+                        while((wynik = getchar()) != '\n' && wynik != EOF) {       
+                        }
+                        printf("Podaj numer pomiaru do edycji:\n");
+                        wynik = scanf("%d", &pnum);
+                    }
+                    printf("Podaj nową wartość tego pomiaru:\n");
+                    wynik = scanf("%d", &pnumValue);
+                    while(wynik != 1 || pnumValue<-30 || pnumValue > 70){
+                        printf("Nieprawidłowe dane!\n");
+                        while((wynik = getchar()) != '\n' && wynik != EOF) {            
+                        }
+                        printf("Podaj numer szukanej szklarni:\n");
+                        wynik = scanf("%d", &pnumValue);
+                    }
+                    p->dane.historia[pnum - 1] = pnumValue;
+                    break;
+                case 6:
+                    if(p->dane.liczba_pomiarow == 0){
+                        printf("Nie ma żadnych pomiarów!\n");
+                        break;
+                    }else{
+                        p->dane.historia[p->dane.liczba_pomiarow - 1] = 0;
+                        p->dane.liczba_pomiarow = p->dane.liczba_pomiarow - 1;
+                        p->dane.historia = realloc(p->dane.historia, p->dane.liczba_pomiarow * sizeof(double));//sprawdzenie realoc
+                    }
+                    break;
+                case 7:
+                    return;
+                    break;
+                default:
+                    printf("Błąd! Mie ma takiego trybu.\n");
+                    break;
+                }
+                while ((tryb = getchar()) != '\n' && tryb != EOF) {
+                }
+            } while (tymlog == 1);
         }
         p = p->next;
     }
